@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Highest Boss AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #08111f;
+    color: white;
+}
+
+header {
+    background: #101e32;
+    padding: 25px 15px;
+    text-align: center;
+    border-bottom: 2px solid #00e676;
+}
+
+header h1 {
+    color: #00e676;
+    margin: 0;
+}
+
+header p {
+    color: #b7c5d8;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #14243a;
+    padding: 20px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+}
+
+h2 {
+    color: #00e676;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    color: #d8e2ef;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 7px;
+    border: 1px solid #344a63;
+    border-radius: 7px;
+    background: #08111f;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: #00e676;
+    color: #07111d;
+    font-size: 17px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+}
+
+.result {
+    display: none;
+    line-height: 1.8;
+}
+
+.result strong {
+    color: #00e676;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #9aabc0;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚽ HIGHEST BOSS AI</h1>
+    <p>Football Statistics & Match Analysis</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+    <h2>Match Analysis</h2>
+
+    <label>Home Team</label>
+    <input id="home" placeholder="Enter home team">
+
+    <label>Away Team</label>
+    <input id="away" placeholder="Enter away team">
+
+    <label>Home Team: Average Goals Scored</label>
+    <input id="hg" type="number" min="0" max="10" step="0.1" placeholder="Example: 1.8">
+
+    <label>Home Team: Average Goals Conceded</label>
+    <input id="hc" type="number" min="0" max="10" step="0.1" placeholder="Example: 1.0">
+
+    <label>Away Team: Average Goals Scored</label>
+    <input id="ag" type="number" min="0" max="10" step="0.1" placeholder="Example: 1.5">
+
+    <label>Away Team: Average Goals Conceded</label>
+    <input id="ac" type="number" min="0" max="10" step="0.1" placeholder="Example: 1.2">
+
+    <label>Home Team: Points from Last 5 Matches (0–15)</label>
+    <input id="hf" type="number" min="0" max="15" placeholder="Example: 11">
+
+    <label>Away Team: Points from Last 5 Matches (0–15)</label>
+    <input id="af" type="number" min="0" max="15" placeholder="Example: 8">
+
+    <button onclick="analyse()">ANALYSE MATCH</button>
+</div>
+
+<div class="card result" id="results">
+    <h2>📊 Analysis Results</h2>
+    <p id="teams"></p>
+    <p id="score"></p>
+    <p id="goals"></p>
+    <p id="btts"></p>
+    <p id="firsthalf"></p>
+    <p id="form"></p>
+    <p id="confidence"></p>
+</div>
+
+</div>
+
+<footer>
+    HIGHEST BOSS AI © 2026<br>
+    Statistics-based estimates, not guaranteed outcomes.
+</footer>
+
+<script>
+function analyse() {
+
+    const home = document.getElementById("home").value.trim();
+    const away = document.getElementById("away").value.trim();
+
+    const hg = Number(document.getElementById("hg").value);
+    const hc = Number(document.getElementById("hc").value);
+    const ag = Number(document.getElementById("ag").value);
+    const ac = Number(document.getElementById("ac").value);
+    const hf = Number(document.getElementById("hf").value);
+    const af = Number(document.getElementById("af").value);
+
+    const values = [hg, hc, ag, ac, hf, af];
+
+    if (!home || !away || values.some(v => !Number.isFinite(v)) ||
+        hg < 0 || hg > 10 || hc < 0 || hc > 10 ||
+        ag < 0 || ag > 10 || ac < 0 || ac > 10 ||
+        hf < 0 || hf > 15 || af < 0 || af > 15) {
+        alert("Please complete every field with valid numbers.");
+        return;
+    }
+
+    // A simple statistical estimate, not a trained AI model.
+    const homeExpected = (hg + ac) / 2;
+    const awayExpected = (ag + hc) / 2;
+
+    const homeScore = Math.round(homeExpected);
+    const awayScore = Math.round(awayExpected);
+
+    const totalGoals = homeExpected + awayExpected;
+
+    let prediction = "Draw";
+    if (homeExpected > awayExpected + 0.15) {
+        prediction = home + " advantage";
+    } else if (awayExpected > homeExpected + 0.15) {
+        prediction = away + " advantage";
+    }
+
+    const btts = homeExpected >= 0.8 && awayExpected >= 0.8
+        ? "Both teams may score"
+        : "Both teams scoring looks less likely";
+
+    const firstHalf = totalGoals >= 2.8
+        ? "A goal in the first half is possible"
+        : "First-half goals are uncertain";
+
+    const formDifference = hf - af;
+
+    let form = "Recent form is similar";
+    if (formDifference >= 3) form = home + " has better recent form";
+    if (formDifference <= -3) form = away + " has better recent form";
+
+    const confidence = Math.abs(formDifference) >= 5
+        ? "Moderate"
+        : "Low";
+
+    document.getElementById("teams").innerHTML =
+        "<strong>Fixture:</strong> " + home + " vs " + away;
+
+    document.getElementById("score").innerHTML =
+        "<strong>Estimated score:</strong> " + homeScore + " - " + awayScore;
+
+    document.getElementById("goals").innerHTML =
+        "<strong>Estimated total goals:</strong> " + totalGoals.toFixed(1);
+
+    document.getElementById("btts").innerHTML =
+        "<strong>BTTS:</strong> " + btts;
+
+    document.getElementById("firsthalf").innerHTML =
+        "<strong>First half:</strong> " + firstHalf;
+
+    document.getElementById("form").innerHTML =
+        "<strong>Form analysis:</strong> " + form;
+
+    document.getElementById("confidence").innerHTML =
+        "<strong>Indicator strength:</strong> " + confidence;
+
+    document.getElementById("results").style.display = "block";
+}
+</script>
+
+</body>
+</html>
